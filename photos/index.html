@@ -6,8 +6,9 @@
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="strict-origin">
 <meta name="theme-color" content="#f9f9f5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gwBikN6KpJJa1aC8rPYnFy9ezFiVebPr/tjXewrZfKU='; style-src 'sha256-llOzSocIK7HEcohbpBPrzfQTgRsy1UFqMqGyb2/MJiw='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://private-gallery-hq-2026.jacob-zhou.workers.dev; form-action https://private-gallery-hq-2026.jacob-zhou.workers.dev; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wj5wpuKNbr2HsKnh/Cw2jzvx3A0MPTioJ26lthiq9bk='; style-src 'sha256-w/ZoW3Cy/7/Zd042GDcNdGSRhOKwPiEUfRn94wQ36oE='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://private-gallery-hq-2026.jacob-zhou.workers.dev; form-action https://private-gallery-hq-2026.jacob-zhou.workers.dev; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23143832'/%3E%3Ccircle cx='16' cy='16' r='10' stroke='%23f9f9f5' fill='none' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f9f9f5'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" title="Agent.md" href="https://hqzhou.com/photos/Agent.md">
 <title>私密相册 · HQZHOU</title>
 <style>:root{--ink:#152d2a;--deep:#173f36;--dim:#65726d;--line:#dce1db;--paper:#f9f9f5;--pad:clamp(18px,4vw,80px);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
 *{box-sizing:border-box}
@@ -55,6 +56,24 @@ h1{font-family:ui-serif,"Songti SC","STSong","Noto Serif CJK SC",serif;font-size
 .primary svg{width:19px}
 #note{margin-top:17px;color:#73817a;min-height:23px;text-align:center;font-size:13px}
 #note.err{color:#a23826}
+.agent-help,.album-actions,.agent-link{display:flex;align-items:center}
+.agent-help{margin-top:22px;padding-top:10px;border-top:1px solid var(--line);justify-content:center;gap:16px}
+.agent-link,#copyAgent{color:#42685d;text-decoration:none;font-size:13px;gap:7px;min-height:40px;white-space:nowrap}
+.agent-link svg{width:16px;height:16px}
+.agent-link:hover,#copyAgent:hover{color:var(--deep);text-decoration:underline;text-underline-offset:3px}
+#copyAgent{padding-left:16px;position:relative;min-width:70px}
+#copyAgent::before{content:"";position:absolute;left:0;width:1px;height:14px;background:#ccd4cd}
+#agentURL{padding:8px 6px;border:1px solid var(--line);font-size:13px;border-radius:5px}
+.album-actions{gap:22px}
+.album-actions .agent-link{font-size:14px;color:var(--dim)}
+@media(max-width:680px){
+ .agent-help{margin-top:16px;padding-top:6px}
+ .album-actions{gap:14px}
+ .album-actions .agent-link,.album-actions .flat{font-size:13px;gap:5px}
+}
+@media(max-width:355px){
+ .album-actions .agent-link svg,.album-actions .flat svg{display:none}
+}
 #album{padding:0 var(--pad) 50px;max-width:2300px;margin:0 auto}
 header{height:80px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 #album .wordmark{color:var(--deep)}
@@ -244,6 +263,11 @@ body:has(dialog[open]){overflow:hidden}
    <div class="secret"><input type="password" id="pw" maxlength="100" placeholder="请输入密码" aria-describedby="note" required disabled autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="off"><button type="button" class="icon" id="reveal" aria-label="显示密码"><svg><use href="#eye"/></svg></button></div>
    <button type="submit" class="primary" id="unlock" disabled><span>进入相册</span><svg><use href="#arrow"/></svg></button>
    <div id="note" role="status" aria-live="polite">登录后 2 小时自动退出</div>
+   <div class="agent-help">
+    <a class="agent-link" href="https://hqzhou.com/photos/Agent.md" download="Agent.md"><svg aria-hidden="true"><use href="#save"/></svg>下载 Agent.md</a>
+    <button type="button" id="copyAgent" aria-label="复制 Agent.md 链接" aria-live="polite" hidden>复制链接</button>
+   </div>
+   <input id="agentURL" type="text" aria-label="Agent.md 链接" readonly hidden>
    <noscript>请启用 JavaScript 后重新打开此页面。</noscript>
   </form>
  </section>
@@ -251,7 +275,10 @@ body:has(dialog[open]){overflow:hidden}
 <main id="album" hidden>
  <header>
   <div class="wordmark"><svg><use href="#mark"/></svg>HQZHOU</div>
-  <button id="logout" class="flat"><svg><use href="#out"/></svg>退出相册</button>
+  <div class="album-actions">
+   <a class="agent-link" href="https://hqzhou.com/photos/Agent.md" download="Agent.md" aria-label="下载 Agent.md"><svg aria-hidden="true"><use href="#save"/></svg>Agent.md</a>
+   <button id="logout" class="flat"><svg><use href="#out"/></svg>退出相册</button>
+  </div>
  </header>
  <div class="intro">
   <div><p id="date"></p><h1 id="title"></h1><p id="stats"></p></div>
@@ -288,6 +315,21 @@ const setNote=(s,e=false)=>{note.textContent=s;note.classList.toggle('err',e)}
 function reveal(b){pw.type=b?'text':'password';$('reveal').setAttribute('aria-label',b?'隐藏密码':'显示密码');$('reveal').replaceChildren(icon(b?'hide':'eye'))}
 $('reveal').onclick=()=>{reveal(pw.type==='password');pw.focus()}
 pw.disabled=unlock.disabled=false
+const copyAgent=$('copyAgent'), agentURL=$('agentURL'), guide=document.querySelector('.agent-help a').href
+let copiedTimer
+copyAgent.hidden=false
+copyAgent.onclick=async()=>{
+ clearTimeout(copiedTimer)
+ try{
+  await navigator.clipboard.writeText(guide)
+  agentURL.hidden=true
+  copyAgent.textContent='已复制'
+ }catch{
+  agentURL.value=guide;agentURL.hidden=false;agentURL.focus();agentURL.select()
+  copyAgent.textContent='请手动复制'
+ }
+ copiedTimer=setTimeout(()=>{copyAgent.textContent='复制链接'},2500)
+}
 let token='',expires=0,timer,items=[],filtered=[],kind=0,idx=-1,round=0,mediaID=0,activeURL=null,mediaAbort=null
 let thumbIO,thumbAbort,list=[],drawing=false,renderID=0
 const urls=new Map(), bytes=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB'
