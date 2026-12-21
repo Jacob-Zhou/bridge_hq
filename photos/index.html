@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="strict-origin">
 <meta name="theme-color" content="#f9f9f5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ll4b5F8t7BWAB8Bp7ellIRIWcepppNhFgMZE5DLap20='; style-src 'sha256-cdNdqXl77ll8tuTuc2sXrosM9gKVRjBoD5kA3H/GpN0='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://photos-api.hqzhou.com; form-action https://photos-api.hqzhou.com; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2hk5W8fnt7hdlj6/5dSYMfhXuRW0Xn4FQ+K2gsZftLU='; style-src 'sha256-1RpkhlMbLrzLlUwII+6Vb7WS+6DQz7OEEPKkeCggWaY='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://photos-api.hqzhou.com; form-action https://photos-api.hqzhou.com; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23143832'/%3E%3Ccircle cx='16' cy='16' r='10' stroke='%23f9f9f5' fill='none' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f9f9f5'/%3E%3C/svg%3E">
 <link rel="alternate" type="text/markdown" title="Agent.md" href="https://hqzhou.com/photos/Agent.md">
 <title>私密相册 · HQZHOU</title>
@@ -193,6 +193,100 @@ body:has(dialog[open]){overflow:hidden}
  #download{width:100%;min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* 连拍封面与推荐顺序 */
+#summary{margin:-3px 0 14px;justify-content:space-between;gap:10px;font-size:13px}
+.result-info{display:flex;align-items:center;gap:14px}
+#summary button{min-height:36px;text-decoration:none;white-space:nowrap;font-size:13px}
+#summary #clear{padding:5px 0;gap:4px}
+#clear svg{width:14px;height:14px}
+#summary #expand{gap:7px;padding:5px 12px;background:#e8efe9;border-radius:7px;font-weight:550}
+#expand svg{width:16px;height:16px}
+#summary #expand:hover{background:#dce8df}
+.stack-badge{position:absolute;display:flex;align-items:center;justify-content:center;gap:4px;top:9px;right:9px;background:#0b201dd9;color:#fff;min-height:25px;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:550;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #0002}
+.stack-badge svg{width:15px;height:15px;stroke-width:1.8}
+.view-head{display:grid;grid-template-columns:minmax(74px,1fr) auto minmax(45px,1fr) auto;gap:13px}
+#filename{grid-column:2}
+.view-head button{margin:0}
+#dismiss{grid-column:4}
+#stackButton{grid-column:3;justify-self:end;min-height:35px;gap:7px;color:#f7faf8;background:#283630;padding:0 12px;border-radius:8px;font:500 13px/1.35 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;white-space:nowrap}
+#stackButton:hover{background:#3a4a43}
+#stackButton svg{height:15px;width:15px}
+#stackButton[aria-expanded=true] .chevron{transform:rotate(180deg)}
+#stage{display:grid;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#stage.comparing{grid-template-columns:minmax(0,1fr) clamp(275px,24vw,336px);margin-right:24px;gap:10px}
+#stackPane{min-height:0;min-width:0;background:#19221f;border-radius:12px;padding:0 8px 8px;display:flex;flex-direction:column}
+.stack-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:15px 9px 13px;color:#e3ece5}
+.stack-title strong{font-weight:550}
+.stack-title span{font-size:12px;color:#a3b9ae}
+#takes{display:flex;flex-direction:column;gap:4px;list-style:none;margin:0;padding:0 3px 0 0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#59675f transparent;min-height:0}
+#takes li{flex:none}
+#takes button{width:100%;display:grid;grid-template-columns:19px minmax(62px,29%) minmax(0,1fr) auto;position:relative;justify-content:stretch;justify-items:start;align-items:center;gap:9px;border:1px solid transparent;border-radius:8px;padding:7px 8px;background:#202b27}
+#takes button:hover{background:#283731}
+#takes button[aria-current=true]{border-color:#90bfaa;background:#30473d}
+#takes button:focus-visible{outline-offset:-2px}
+#takes img{width:100%;height:58px;object-fit:contain;background:#0b0d0c;border-radius:4px}
+.take-rank,.take-desc{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.take-rank{color:#a6bcb1;font-size:13px}
+#takes button[aria-current=true] .take-rank{color:#fff}
+.take-desc{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;overflow:hidden}
+.take-name{font-size:12px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#f6f7f4}
+.take-time{font-size:11px;color:#adc0b5}
+.best{color:#1c382f;background:#c3e3ce;font:550 11px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;white-space:nowrap;padding:3px 5px;border-radius:4px}
+@media(max-width:860px){
+ #stage.comparing{grid-template-columns:minmax(0,1fr) 240px;gap:0;margin-right:10px}
+ #takes button{gap:6px;padding:6px}
+ #takes img{height:44px}
+ .take-name{font-size:11px}
+ .best{font-size:10px;padding:3px}
+}
+@media(max-width:680px){
+ #summary{gap:7px;margin:0 0 10px;font-size:12px}
+ #summary button{font-size:12px}
+ #summary #expand{padding:5px 9px;gap:5px}
+ #summary #clear{font-size:11px}
+ .result-info{gap:8px;flex-wrap:wrap}
+ .stack-badge{gap:3px;top:4px;right:4px;min-height:20px;padding:2px 5px;font-size:11px;border-radius:4px}
+ .stack-badge svg{width:12px;height:12px}
+ .view-head{grid-template-columns:minmax(60px,1fr) auto minmax(40px,1fr) auto;gap:7px;padding:9px 12px}
+ #stackButton{gap:4px;font-size:12px;padding:0 8px;min-height:33px}
+ #stackButton svg{height:13px;width:13px}
+ #stage.comparing{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(132px,24vh,240px);grid-template-rows:minmax(0,1fr) clamp(132px,24dvh,240px);margin:0;gap:10px}
+ #stackPane{margin:0 12px;padding:0 5px 5px;border-radius:10px}
+ .stack-title{font-size:13px;padding:7px 9px}
+ .stack-title span{font-size:11px}
+ #takes{padding-right:1px;gap:3px}
+ #takes button{grid-template-columns:19px 60px minmax(0,1fr) auto;gap:10px;padding:4px 8px}
+ #takes img{height:41px}
+ .take-name{font-size:12px}
+ .best{font-size:11px;padding:3px 6px}
+ #viewer:has(.comparing) .caption{padding:9px 14px max(12px,env(safe-area-inset-bottom));gap:7px}
+ #viewer:has(.comparing) #labels{flex-wrap:nowrap;overflow:auto;white-space:nowrap;font-size:13px}
+ #viewer:has(.comparing) #facts{margin-top:3px;line-height:1.4;font-size:11px}
+}
+@media(max-width:375px){
+ .view-head{padding:8px;gap:5px;grid-template-columns:62px auto 1fr 34px;font-size:11px}
+ #stackButton{padding:0 6px;justify-self:end}
+ #stackButton svg:first-child{display:none}
+ #summary{font-size:11px}
+ .result-info{gap:4px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #stage.comparing{grid-template-columns:minmax(0,1fr) 212px;grid-template-rows:minmax(0,1fr);margin:0 7px;gap:4px}
+ #stackPane{margin:0;padding:0 4px 4px}
+ .stack-title{padding:6px;font-size:12px}
+ .stack-title span{font-size:10px}
+ #takes button{grid-template-columns:14px 44px minmax(0,1fr) auto;gap:4px;padding:4px}
+ #takes img{height:31px}
+ #takes .take-rank,#takes .take-name{font-size:10px}
+ .take-time{display:none}
+ .view-head{padding:4px 12px}
+ #viewer .caption,#viewer:has(.comparing) .caption{display:flex;gap:8px;padding:5px 12px}
+ #labels{white-space:nowrap;flex-wrap:nowrap;overflow:auto;font-size:12px}
+ .caption>div{min-width:0}
+ #download{width:auto;min-height:36px;font-size:12px;padding:8px}
+ #facts{font-size:10px;margin-top:2px}
+}
 </style>
 </head>
 <body>
@@ -209,6 +303,8 @@ body:has(dialog[open]){overflow:hidden}
  <symbol viewBox="0 0 24 24" id="right"><path d="m9 5 7 7-7 7"/></symbol>
  <symbol viewBox="0 0 24 24" id="check"><path d="m4 13 5 5L20 6"/></symbol>
  <symbol viewBox="0 0 24 24" id="play"><path d="M6 4V20L20 12Z" fill="currentColor"/></symbol>
+ <symbol viewBox="0 0 24 24" id="stack"><rect x="7.5" y="3" width="13.5" height="13.5" rx="2.5"/><path d="M4 7v11a2 2 0 0 0 2 2h11"/></symbol>
+ <symbol viewBox="0 0 24 24" id="chevron"><path d="m6 9 6 6 6-6"/></symbol>
  <symbol viewBox="0 0 24 24" id="out"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5"/></symbol>
 </svg>
 <main id="gate">
@@ -291,16 +387,27 @@ body:has(dialog[open]){overflow:hidden}
   <nav id="tabs" aria-label="文件类型"></nav>
   <div class="filters"><select id="scene" aria-label="按场景筛选"></select><select id="tag" aria-label="按标签筛选"></select><select id="camera" aria-label="按相机筛选"></select></div>
  </div>
- <div id="summary" hidden><span id="count" aria-live="polite"></span><button class="flat" id="clear">清除筛选<svg><use href="#close"/></svg></button></div>
+ <div id="summary" hidden>
+  <div class="result-info"><span id="count" aria-live="polite"></span><button class="flat" id="clear" hidden>清除筛选<svg><use href="#close"/></svg></button></div>
+  <button id="expand" type="button" aria-controls="grid" aria-expanded="false" hidden><svg aria-hidden="true"><use href="#stack"/></svg><span id="expandLabel">展开全部</span></button>
+ </div>
  <div id="grid"></div>
  <div id="none" hidden>没有符合条件的文件</div>
  <button class="flat" id="top">回到顶部 ↑</button>
 </main>
 <dialog id="viewer" aria-label="预览">
- <div class="view-head"><span id="position"></span><span id="filename"></span><button class="icon" id="dismiss" aria-label="关闭预览"><svg><use href="#close"/></svg></button></div>
+ <div class="view-head"><span id="position"></span><span id="filename"></span>
+  <button id="stackButton" aria-controls="stackPane" aria-expanded="false" hidden><svg aria-hidden="true"><use href="#stack"/></svg><span id="stackCount"></span><svg class="chevron" aria-hidden="true"><use href="#chevron"/></svg></button>
+  <button class="icon" id="dismiss" aria-label="关闭预览"><svg><use href="#close"/></svg></button></div>
+ <div id="stage">
  <div id="screen"><div id="media"></div>
   <button aria-label="上一项" id="prev" class="icon"><svg><use href="#left"/></svg></button>
   <button aria-label="下一项" id="next" class="icon"><svg><use href="#right"/></svg></button>
+ </div>
+ <aside id="stackPane" aria-label="同组照片" hidden>
+  <div class="stack-title"><strong>推荐顺序</strong><span id="stackHint">优先考虑全员睁眼</span></div>
+  <ol id="takes" aria-label="按推荐顺序排列"></ol>
+ </aside>
  </div>
  <div class="caption"><div><div id="labels"></div><div id="facts"></div></div>
  <button id="download"><svg><use href="#save"/></svg><span></span></button></div>
@@ -334,6 +441,8 @@ copyAgent.onclick=async()=>{
  copiedTimer=setTimeout(()=>{copyAgent.textContent='复制链接'},2500)
 }
 let token='',expires=0,timer,items=[],filtered=[],kind=0,idx=-1,round=0,mediaID=0,activeURL=null,mediaAbort=null
+let covers=[],groupFor=[],expanded=false,openedGroup=null,takesAbort=null,paneOpen=true
+const takeURLs=[],pane=$('stackPane'),takes=$('takes'),stackButton=$('stackButton')
 let thumbIO,thumbAbort,list=[],drawing=false,renderID=0
 const urls=new Map(), bytes=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB'
 const mmss=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
@@ -361,14 +470,15 @@ function stopMedia(){
  activeURL=null
 }
 function closeView(){
- idx=-1;stopMedia()
+ idx=-1;stopMedia();clearPanel();paneOpen=true
  if(viewer.open)viewer.close()
  for(const k of ['filename','labels','position','facts'])$(k).replaceChildren()
 }
 function lock(message='登录后 2 小时自动退出'){
  const old=token
  token='';round++;expires=0;clearTimeout(timer)
- closeView();resetGrid();filtered=[];items=[];kind=0
+ closeView();resetGrid();filtered=[];items=[];covers=[];groupFor=[];expanded=false;kind=0
+ clearTimeout(filterTimer);$('expand').hidden=true;$('expand').setAttribute('aria-expanded','false')
  if(old)fetch(api+'/logout',{method:'POST',headers:{Authorization:'Bearer '+old},keepalive:true,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})
  for(const k of ['title','date','stats','tabs','count','tag','camera','scene'])$(k).replaceChildren()
  $('summary').hidden=true
@@ -455,18 +565,43 @@ function openAlbum(data){
 function filter(){
  if(!token)return
  const q=search.value.trim().toLowerCase().split(/\s+/)
- filtered=items.filter(x=>{
+ const matched=items.filter(x=>{
   if(kind===1&&x.duration || kind===2&&!x.duration || kind===3&&!x.tags.includes('精选'))return false
   if(scene.value&&scene.value!==x.scene || tag.value&&!x.tags.includes(tag.value) || camera.value&&!x.tags.includes(camera.value))return false
   const hay=[x.scene,...x.tags,x.name,x.ts.replace('T',' '),x.camera].join(' ').toLowerCase()
   return q.every(v=>hay.includes(v))
  })
  for(const b of $('tabs').children)b.setAttribute('aria-pressed',+b.dataset.kind===kind?'true':'false')
- $('summary').hidden=!(kind||scene.value||tag.value||camera.value||search.value.trim())
- $('count').textContent='找到 '+filtered.length+' 项'
- $('none').hidden=filtered.length>0;$('top').hidden=filtered.length<15
+ // Filter individual files first. A match for a hidden frame must remain accessible.
+ const byStack=new Map()
+ for(const item of matched){
+  const id=item.stack||item.id
+  if(!byStack.has(id))byStack.set(id,[])
+  byStack.get(id).push(item)
+ }
+ filtered=[];groupFor=[];covers=[]
+ let stacked=0
+ for(const members of byStack.values()){
+  members.sort((a,b)=>(a.rank||0)-(b.rank||0))
+  const group={start:filtered.length,members}
+  if(members.length>1)stacked++
+  for(const [j,it] of members.entries()){
+   if(expanded||!j)covers.push(filtered.length)
+   filtered.push(it);groupFor.push(group)
+  }
+ }
+ const active=!!(kind||scene.value||tag.value||camera.value||search.value.trim())
+ $('summary').hidden=!active&&!stacked
+ $('clear').hidden=!active
+ $('expand').hidden=!stacked
+ $('expand').setAttribute('aria-expanded',String(expanded))
+ $('expandLabel').textContent=expanded?'折叠连拍':'展开全部'
+ $('count').textContent=[active?'找到 '+filtered.length+' 项':'',stacked?stacked+' 组连拍':'',
+  !active&&stacked?(expanded?'按推荐顺序展开':'每组先看推荐照片'):''].filter(Boolean).join(' · ')
+ $('none').hidden=filtered.length>0;$('top').hidden=covers.length<15
  drawGrid()
 }
+$('expand').onclick=()=>{expanded=!expanded;filter()}
 for(const el of [scene,tag,camera])el.onchange=filter
 let filterTimer
 search.oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filter,160)}
@@ -501,12 +636,22 @@ function drawGrid(){
   pump()
  },{rootMargin:'420px 0px'})
  const frag=document.createDocumentFragment()
- filtered.forEach((x,n)=>{
+ covers.forEach(n=>{
+  const x=filtered[n], group=groupFor[n]
   const tile=document.createElement('button')
   tile.dataset.i=n;tile.className='tile'
-  tile.setAttribute('aria-label',x.name+' · '+x.scene)
+  const total=group.members.length
+  const label=total>1?(expanded?'第 '+(n-group.start+1)+' 张，共 '+total+' 张':'展开连拍，共 '+total+' 张'):''
+  tile.setAttribute('aria-label',[x.name,x.scene,label].filter(Boolean).join(' · '))
+  tile.setAttribute('aria-haspopup','dialog')
   const img=new Image();img.alt='';img.decoding='async'
   tile.append(img,text(x.name,'hover'))
+  if(total>1){
+   const badge=text(expanded?(n-group.start+1)+' / '+total:total+' 张','stack-badge')
+   badge.prepend(icon('stack'));badge.setAttribute('aria-hidden','true')
+   tile.classList.add('stacked');tile.append(badge)
+   tile.title=expanded?label:'查看同组 '+total+' 张照片'
+  }
   if(x.duration){
    const duration=text(mmss(Math.round(x.duration)),'length')
    duration.prepend(icon('play'));tile.append(duration)
@@ -529,16 +674,16 @@ function layout(){
  const ideal=width<600?width/3.04:Math.min(252,Math.max(156,width/6.3))
  const ratio=x=>x.tags.includes('预览已转正')?x.height/x.width:x.width/x.height
  let start=0,sum=0
- filtered.forEach((x,i)=>{
-  const next=sum+ratio(x)
-  const finish=i===filtered.length-1
+ covers.forEach((n,i)=>{
+  const next=sum+ratio(filtered[n])
+  const finish=i===covers.length-1
   if(next*ideal+(i-start)*gap<width*.91&&!finish){sum=next;return}
   let h=(width-(i-start)*gap)/next
   if(finish)h=Math.min(h,ideal*1.12)
   let allocated=0
   for(let j=start;j<=i;j++){
    const b=grid.children[j]
-   const w=Math.min(Math.floor(h*ratio(filtered[j])*10)/10,width-allocated)
+   const w=Math.min(Math.floor(h*ratio(filtered[covers[j]])*10)/10,width-allocated)
    b.style.width=w+'px';b.style.height=Math.round(h)+'px'
    allocated+=w+gap
   }
@@ -551,6 +696,77 @@ if(window.ResizeObserver)new ResizeObserver(entries=>{
  if(width&&lastWidth!==width&&!drawing){lastWidth=width;drawing=true;requestAnimationFrame(()=>{layout();drawing=false})}
 }).observe(grid)
 else window.addEventListener('resize',layout)
+function clearPanel(){
+ takesAbort?.abort();takesAbort=null
+ for(const url of takeURLs)URL.revokeObjectURL(url)
+ takeURLs.length=0;takes.replaceChildren();openedGroup=null
+ pane.hidden=stackButton.hidden=true
+ stackButton.setAttribute('aria-expanded','false')
+ $('stage').classList.remove('comparing');$('stackCount').textContent=''
+}
+async function loadTakes(group,signal){
+ let next=0
+ async function one(){
+  while(next<group.members.length&&!signal.aborted){
+   const i=next++,it=group.members[i],img=takes.children[i].querySelector('img')
+   try{
+    let url=urls.get(it.id)
+    if(!url){
+     const blob=await (await apiCall('/t/'+it.id,'GET',{signal})).blob()
+     if(signal.aborted||openedGroup!==group||!token)return
+     url=URL.createObjectURL(blob);takeURLs.push(url)
+    }
+    img.src=url
+   }catch{if(!signal.aborted)img.hidden=true}
+  }
+ }
+ await Promise.all([one(),one(),one()])
+}
+function updatePanel(){
+ const group=groupFor[idx]
+ if(!group||group.members.length<2){clearPanel();return}
+ const total=group.members.length,active=idx-group.start
+ const changed=openedGroup!==group
+ if(changed)clearPanel()
+ stackButton.hidden=false
+ $('stackCount').textContent=total+' 张'
+ stackButton.setAttribute('aria-expanded',String(paneOpen))
+ stackButton.setAttribute('aria-label',(paneOpen?'收起':'展开')+'同组 '+total+' 张照片')
+ stackButton.title=paneOpen?'收起同组照片':'展开同组照片'
+ pane.hidden=!paneOpen
+ $('stage').classList.toggle('comparing',paneOpen)
+ if(!paneOpen)return
+ if(changed){
+  openedGroup=group;takesAbort=new AbortController()
+  const subset=total<group.members[0].stackSize
+  $('stackHint').textContent=subset?'仅显示筛选结果':'优先考虑全员睁眼'
+  group.members.forEach((it,i)=>{
+   const li=document.createElement('li'),b=document.createElement('button')
+   const num=text(String(it.rank).padStart(2,'0'),'take-rank')
+   const image=new Image();image.alt='';image.decoding='async'
+   const desc=text('','take-desc')
+   desc.append(text(it.name,'take-name'),text(it.ts.slice(11,19),'take-time'))
+   b.append(num,image,desc)
+   if(it.rank===1)b.append(text('推荐','best'))
+   b.setAttribute('aria-label','第 '+it.rank+' 名，'+it.name+(it.rank===1?'，推荐':''))
+   b.onclick=()=>{if(idx!==group.start+i)show(group.start+i)}
+   li.append(b);takes.append(li)
+  })
+  loadTakes(group,takesAbort.signal)
+ }
+ for(const [i,row] of Array.from(takes.children).entries()){
+  row.firstChild.setAttribute('aria-current',String(active===i))
+ }
+ const target=takes.children[active]
+ if(takes.contains(document.activeElement))target.firstChild.focus({preventScroll:true})
+ requestAnimationFrame(()=>{
+  if(!target.isConnected||pane.hidden)return
+  const rect=target.getBoundingClientRect(),box=takes.getBoundingClientRect()
+  if(rect.top<box.top||rect.bottom>box.bottom) takes.scrollTop+=rect.top-box.top-(box.height-rect.height)/2
+ })
+}
+stackButton.onclick=()=>{paneOpen=!paneOpen;updatePanel()}
+
 async function show(n){
  if(n<0||n>=filtered.length)return
  stopMedia();idx=n
@@ -564,6 +780,7 @@ async function show(n){
  $('labels').replaceChildren(...[it.scene,...it.tags.filter(t=>!['照片','视频','苏州大学','毕业留影','富士','佳能','横幅','竖幅'].includes(t))].map(v=>text(v)))
  $('download').disabled=false;$('download').lastElementChild.textContent='下载原件 · '+bytes(it.size)
  if(!viewer.open)viewer.showModal()
+ updatePanel()
  media.textContent='正在载入…'
  const status=()=>{if(step===mediaID)media.textContent='载入失败，请重新打开预览。'}
  async function loadBlob(){
@@ -593,6 +810,12 @@ $('dismiss').onclick=closeView
 viewer.addEventListener('cancel',e=>{e.preventDefault();closeView()})
 viewer.addEventListener('keydown',e=>{
  if(e.target.tagName==='VIDEO')return
+ if(!pane.hidden && (e.key==='ArrowDown'||e.key==='ArrowUp')){
+  e.preventDefault()
+  const next=idx+(e.key==='ArrowDown'?1:-1)
+  if(groupFor[next]===groupFor[idx])show(next)
+  return
+ }
  if(e.key==='ArrowLeft')show(idx-1)
  if(e.key==='ArrowRight')show(idx+1)
 })

@@ -33,6 +33,14 @@
 
 每个条目有 `id`、`name`、`ts`、`camera`、`scene`、`tags`、`width`、`height`、`duration` 和 `size`。`ts` 为相机时间，`tags` 是标签数组。`duration` 单位为秒，照片为 0，视频大于 0。`size` 是原件字节数。按目录在本地筛选，只使用本次目录返回的 `id`。根据标签筛选时，说明结果来自标签。如需确认画面内容，再看预览。
 
+## 连拍选片
+
+照片中有些属于同一组连拍。组内条目带 `stack`（组号）、`stackSize`（整组张数）和 `rank`（推荐顺序，从 1 开始）。单拍和视频没有这三个字段。组内优先考虑合影中大家是否睁眼，再看表情、清晰度和构图。推荐顺序不能保证每个人都睁着眼睛。
+
+- 按用户条件筛选全部条目后，再把相同 `stack` 的结果归在一起。没有组号的文件各自独立。每组按 `rank` 升序展示，默认展示命中结果中排名最靠前的一张并注明张数。
+- 用户想比较同组照片时，按推荐顺序列出整组，先看缩略图。用户指定文件名或要求全部原件时，保留所指的每个文件，不擅自替换或跳过。
+- 统计时区分原片数量和折叠后的展示数量。不要把组内其他照片当成重复文件删除。
+
 ## Python 3 示例
 
 以下示例只依赖标准库。通过安全输入或运行环境的秘密变量 `ALBUM_PASSWORD` 提供密码。按用户请求在 `try` 内调整筛选条件和操作。默认仅汇总目录。任务结束或发生异常时都要退出。
@@ -89,6 +97,12 @@ try:
     print("照片", len(items) - videos, "视频", videos)
     print("场景", Counter(x["scene"] for x in items).most_common(10))
     print("标签", Counter(t for x in items for t in x["tags"]).most_common(15))
+    groups = {}
+    for item in items:
+        groups.setdefault(item.get("stack", item["id"]), []).append(item)
+    ranked = [sorted(group, key=lambda x: x.get("rank", 1)) for group in groups.values()]
+    covers = [group[0] for group in ranked]
+    print("连拍组数", sum(len(g) > 1 for g in ranked), "折叠后展示项数", len(covers))
     matches = [x for x in items if {"精选", "合影"} <= set(x["tags"])]
     # 用户要求查看时，选取匹配条目，在此处使用 with media(item, "t", token) as r 读取缩略图。
     # 用户要求原件时，使用 with media(item, "original", token) as r 分块读取并保存。
