@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="strict-origin">
 <meta name="theme-color" content="#f9f9f5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wj5wpuKNbr2HsKnh/Cw2jzvx3A0MPTioJ26lthiq9bk='; style-src 'sha256-cdNdqXl77ll8tuTuc2sXrosM9gKVRjBoD5kA3H/GpN0='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://private-gallery-hq-2026.jacob-zhou.workers.dev; form-action https://private-gallery-hq-2026.jacob-zhou.workers.dev; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ll4b5F8t7BWAB8Bp7ellIRIWcepppNhFgMZE5DLap20='; style-src 'sha256-cdNdqXl77ll8tuTuc2sXrosM9gKVRjBoD5kA3H/GpN0='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://photos-api.hqzhou.com; form-action https://photos-api.hqzhou.com; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23143832'/%3E%3Ccircle cx='16' cy='16' r='10' stroke='%23f9f9f5' fill='none' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f9f9f5'/%3E%3C/svg%3E">
 <link rel="alternate" type="text/markdown" title="Agent.md" href="https://hqzhou.com/photos/Agent.md">
 <title>私密相册 · HQZHOU</title>
@@ -308,7 +308,7 @@ body:has(dialog[open]){overflow:hidden}
 <div hidden id="toast" role="status"></div>
 <script>(()=>{
 'use strict';
-const api='https://private-gallery-hq-2026.jacob-zhou.workers.dev', $=id=>document.getElementById(id), gate=$('gate'), album=$('album'), viewer=$('viewer'), media=$('media'), pw=$('pw'), unlock=$('unlock'), note=$('note'), grid=$('grid'), search=$('searchbox'), tag=$('tag'), scene=$('scene'), camera=$('camera')
+const api='https://photos-api.hqzhou.com', $=id=>document.getElementById(id), gate=$('gate'), album=$('album'), viewer=$('viewer'), media=$('media'), pw=$('pw'), unlock=$('unlock'), note=$('note'), grid=$('grid'), search=$('searchbox'), tag=$('tag'), scene=$('scene'), camera=$('camera')
 const home='https://hqzhou.com/photos/'
 if(window.top!==window.self){document.body.replaceChildren();return}
 if(location.href!==home){location.replace(home);return}
@@ -382,7 +382,7 @@ const workers='serviceWorker' in navigator && window.isSecureContext
 if(workers){
  navigator.serviceWorker.register('./stream.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
  navigator.serviceWorker.addEventListener('message',e=>{
-  if(!token || !e.ports[0] || e.source!==navigator.serviceWorker.controller || e.source?.scriptURL!==home+'stream.js' || e.data?.kind!=='authorize-video')return
+  if(!token || !e.ports[0] || e.source!==navigator.serviceWorker.controller || e.source?.scriptURL!==home+'stream.js' || e.data?.kind!=='authorize-video-v2')return
   const it=filtered[idx]
   if(!it?.duration || e.data.id!==it.id || !viewer.open || Date.now()>=expires)return
   e.ports[0].postMessage(token)
@@ -392,9 +392,19 @@ $('login').onsubmit=async e=>{
  e.preventDefault()
  if(unlock.disabled||!pw.value.trim())return
  const attempt=++round
+ if(!window.fetch||!window.AbortController||!window.IntersectionObserver){
+  setNote('浏览器版本较旧，请用新版 Safari 或 Chrome 打开。',true);return
+ }
+ let step='登录',deadline
+ const limit=ms=>{
+  clearTimeout(deadline)
+  const task=new AbortController()
+  deadline=setTimeout(()=>task.abort(),ms)
+  return task.signal
+ }
  unlock.disabled=true;setNote('正在验证…')
  try{
-  const resp=await fetch(api+'/login',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value.trim()}),signal:AbortSignal.timeout(25000)})
+  const resp=await fetch(api+'/login',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value.trim()}),signal:limit(30000)})
   if(attempt!==round)return
   if(!resp.ok){
    setNote(resp.status===429?'尝试过于频繁，请稍后再试。':resp.status===401?'密码不正确，请重试。':'暂时无法连接相册，请稍后再试。',true)
@@ -405,14 +415,23 @@ $('login').onsubmit=async e=>{
   token=auth.token;expires=auth.exp*1000
   timer=setTimeout(()=>lock('登录已过期，请重新输入密码。'),Math.min(7200000,Math.max(1000,expires-Date.now())))
   setNote('正在载入相册…')
-  const data=await (await apiCall('/index','GET',{signal:AbortSignal.timeout(30000)})).json()
+  step='目录'
+  const data=await (await apiCall('/index','GET',{signal:limit(45000)})).json()
   if(attempt!==round)return
+  step='显示'
   openAlbum(data)
  }catch(err){
   if(attempt!==round)return
   if(token)lock()
-  setNote('连接失败，请检查网络后重试。',true)
- }finally{unlock.disabled=false}
+  const timeout=err?.name==='AbortError'||err?.name==='TimeoutError'
+  let message
+  if(step==='显示')message='页面无法显示，请用新版 Safari 或 Chrome 打开。'
+  else if(navigator.onLine===false)message='网络已断开，请联网后重试。'
+  else if(timeout)message=step+'请求超时，请切换网络后重试。'
+  else if(step==='目录')message='密码已通过，目录载入失败。请刷新后重试。'
+  else message='无法连接登录服务，请切换网络或用系统浏览器打开。'
+  setNote(message,true)
+ }finally{clearTimeout(deadline);unlock.disabled=false}
 }
 function openAlbum(data){
  items=data.items
@@ -527,10 +546,11 @@ function layout(){
  })
 }
 let lastWidth=0
-new ResizeObserver(entries=>{
+if(window.ResizeObserver)new ResizeObserver(entries=>{
  const width=Math.round(entries[0].contentRect.width)
  if(width&&lastWidth!==width&&!drawing){lastWidth=width;drawing=true;requestAnimationFrame(()=>{layout();drawing=false})}
 }).observe(grid)
+else window.addEventListener('resize',layout)
 async function show(n){
  if(n<0||n>=filtered.length)return
  stopMedia();idx=n

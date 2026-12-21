@@ -19,7 +19,7 @@
 
 ## HTTP 协议
 
-服务地址为 `https://private-gallery-hq-2026.jacob-zhou.workers.dev`。所有请求都带 `Origin: https://hqzhou.com`，不加查询参数。独立客户端请设置 `User-Agent: HQZhouGallery/1.0`，浏览器保持默认标识。标有「会话」的请求还需 `Authorization: Bearer <token>`。整个任务复用一次登录。
+服务地址为 `https://photos-api.hqzhou.com`。所有请求都带 `Origin: https://hqzhou.com`，不加查询参数。独立客户端请设置 `User-Agent: HQZhouGallery/1.0`，浏览器保持默认标识。标有「会话」的请求还需 `Authorization: Bearer <token>`。整个任务复用一次登录。
 
 | 请求 | 凭据与请求体 | 成功结果 |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ from collections import Counter
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
-BASE = "https://private-gallery-hq-2026.jacob-zhou.workers.dev"
+BASE = "https://photos-api.hqzhou.com"
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -100,6 +100,7 @@ finally:
 
 ## 异常处理
 
+- 如果无法解析服务地址或连接超时，请先从 [相册官网](https://hqzhou.com/photos/Agent.md) 取得最新版说明。当前接口只使用 `https://photos-api.hqzhou.com`。请勿关闭证书校验、改用 HTTP、使用第三方代理网站或把密码传到其他域名。
 - 登录返回 401 时，请用户核对密码，不猜测、不循环重试。会话最长 2 小时。会话失效后需要重新登录。
 - 下载返回 401 时，若会话仍有效，重新申请一次凭证。不要复用已经使用的凭证。
 - 403 时核对 HTTPS 地址、Origin 和客户端标识。404 时以当前目录为准。429 时遵循 `Retry-After`，暂停请求。

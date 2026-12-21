@@ -1,6 +1,6 @@
 'use strict'
 const app='https://hqzhou.com/photos/'
-const api='https://private-gallery-hq-2026.jacob-zhou.workers.dev'
+const api='https://photos-api.hqzhou.com'
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',event=>{
@@ -16,7 +16,7 @@ self.addEventListener('fetch',event=>{
   const token=await new Promise(resolve=>{
    const tid=setTimeout(()=>resolve(''),2700)
    channel.port1.onmessage=msg=>{clearTimeout(tid);resolve(msg.data)}
-   client.postMessage({kind:'authorize-video',id},[channel.port2])
+   client.postMessage({kind:'authorize-video-v2',id},[channel.port2])
   })
   channel.port1.close()
   if(!/^[0-9a-f]{64}\.[0-9a-f]{64}$/.test(token))return deny()
