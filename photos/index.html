@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="strict-origin">
 <meta name="theme-color" content="#f9f9f5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wj5wpuKNbr2HsKnh/Cw2jzvx3A0MPTioJ26lthiq9bk='; style-src 'sha256-w/ZoW3Cy/7/Zd042GDcNdGSRhOKwPiEUfRn94wQ36oE='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://private-gallery-hq-2026.jacob-zhou.workers.dev; form-action https://private-gallery-hq-2026.jacob-zhou.workers.dev; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wj5wpuKNbr2HsKnh/Cw2jzvx3A0MPTioJ26lthiq9bk='; style-src 'sha256-cdNdqXl77ll8tuTuc2sXrosM9gKVRjBoD5kA3H/GpN0='; img-src blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src https://private-gallery-hq-2026.jacob-zhou.workers.dev; form-action https://private-gallery-hq-2026.jacob-zhou.workers.dev; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23143832'/%3E%3Ccircle cx='16' cy='16' r='10' stroke='%23f9f9f5' fill='none' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f9f9f5'/%3E%3C/svg%3E">
 <link rel="alternate" type="text/markdown" title="Agent.md" href="https://hqzhou.com/photos/Agent.md">
 <title>私密相册 · HQZHOU</title>
@@ -56,6 +56,8 @@ h1{font-family:ui-serif,"Songti SC","STSong","Noto Serif CJK SC",serif;font-size
 .primary svg{width:19px}
 #note{margin-top:17px;color:#73817a;min-height:23px;text-align:center;font-size:13px}
 #note.err{color:#a23826}
+#record-policy{font-size:12px;line-height:1.7;color:#65726d;text-align:center;margin-top:5px;text-wrap:pretty}
+@media(max-width:380px){#record-policy br{display:none}}
 .agent-help,.album-actions,.agent-link{display:flex;align-items:center}
 .agent-help{margin-top:22px;padding-top:10px;border-top:1px solid var(--line);justify-content:center;gap:16px}
 .agent-link,#copyAgent{color:#42685d;text-decoration:none;font-size:13px;gap:7px;min-height:40px;white-space:nowrap}
@@ -260,9 +262,10 @@ body:has(dialog[open]){overflow:hidden}
    <h1>私密相册</h1>
    <p>输入相册密码，浏览照片与视频。</p>
    <label for="pw">相册密码</label>
-   <div class="secret"><input type="password" id="pw" maxlength="100" placeholder="请输入密码" aria-describedby="note" required disabled autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="off"><button type="button" class="icon" id="reveal" aria-label="显示密码"><svg><use href="#eye"/></svg></button></div>
+   <div class="secret"><input type="password" id="pw" maxlength="100" placeholder="请输入密码" aria-describedby="note record-policy" required disabled autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="off"><button type="button" class="icon" id="reveal" aria-label="显示密码"><svg><use href="#eye"/></svg></button></div>
    <button type="submit" class="primary" id="unlock" disabled><span>进入相册</span><svg><use href="#arrow"/></svg></button>
    <div id="note" role="status" aria-live="polite">登录后 2 小时自动退出</div>
+   <div id="record-policy">相册会记录密码编号、登录时间和原件下载请求。<br>记录保留 90 天，请勿转发密码。</div>
    <div class="agent-help">
     <a class="agent-link" href="https://hqzhou.com/photos/Agent.md" download="Agent.md"><svg aria-hidden="true"><use href="#save"/></svg>下载 Agent.md</a>
     <button type="button" id="copyAgent" aria-label="复制 Agent.md 链接" aria-live="polite" hidden>复制链接</button>
